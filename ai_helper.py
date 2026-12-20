@@ -5,6 +5,9 @@ from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 
 
+GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b"
+
 FIXED_FAQS = [
     {
         "question": "如何建立挑戰？",
@@ -89,8 +92,8 @@ def generate_task_breakdown(
     end_date: str,
     daily_hours: float = 1.0,
     api_key: Optional[str] = None,
-    api_base: str = "https://api.openai.com/v1/chat/completions",
-    model: str = "gpt-4o-mini",
+    api_base: str = GROQ_API_URL,
+    model: str = DEFAULT_GROQ_MODEL,
 ) -> Tuple[List[Dict[str, str]], str]:
     if not api_key or not api_key.strip():
         return fallback_task_breakdown(challenge_name, start_date, end_date), "template"
@@ -101,14 +104,14 @@ def generate_task_breakdown(
         f"目標說明：{description or '無'}\n"
         f"期間：{start_date} 至 {end_date}\n"
         f"每日可投入時間：約 {daily_hours} 小時\n\n"
-        f"請只回傳 JSON 陣列，不要包含其他說明文字，格式如下：\n"
+        f"請只回傳合法的 JSON 陣列，不要包含其他說明文字，格式如下：\n"
         f'[{{"title": "步驟名稱", "scheduled_date": "YYYY-MM-DD", "priority": "高|中|低"}}]'
     )
 
     payload = {
         "model": model,
         "messages": [
-            {"role": "system", "content": "你只輸出合法的 JSON 陣列，使用繁體中文。"},
+            {"role": "system", "content": "你只輸出合法的 JSON 陣列，使用繁體中文，不要加任何前言或結語。"},
             {"role": "user", "content": prompt},
         ],
         "temperature": 0.4,
@@ -120,16 +123,24 @@ def generate_task_breakdown(
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key.strip()}",
+            "User-Agent": "TomorrowLaterApp/1.0",
         },
         method="POST",
     )
 
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=20) as resp:
             body = json.loads(resp.read().decode("utf-8"))
         content = body["choices"][0]["message"]["content"].strip()
-        if content.startswith("```"):
-            content = content.split("\n", 1)[1].rsplit("```", 1)[0].strip()
+        if "```" in content:
+            parts = content.split("```")
+            for part in parts:
+                part_s = part.strip()
+                if part_s.startswith("json"):
+                    part_s = part_s[4:].strip()
+                if part_s.startswith("["):
+                    content = part_s
+                    break
         tasks = json.loads(content)
         cleaned = []
         for item in tasks:
