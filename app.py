@@ -76,22 +76,31 @@ section[data-testid="stSidebar"] {
     margin: 0.25rem 0;
 }
 
+.block-container {
+    padding-top: 2.2rem !important;
+}
 .kpi-card {
     background: #FFFFFF;
     border: 1px solid #EAE6DF;
     border-radius: 16px;
-    padding: 1.1rem 1.3rem;
+    padding: 1.1rem 1.2rem;
+    min-height: 108px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 .kpi-label {
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     color: #6B7280;
-    margin-bottom: 0.3rem;
+    margin-bottom: 0.35rem;
+    white-space: nowrap;
 }
 .kpi-value {
-    font-size: 1.7rem;
+    font-size: 1.45rem;
     font-weight: 700;
     color: #111827;
+    white-space: nowrap;
 }
 
 .pill {
@@ -231,7 +240,7 @@ def render_home():
         (k1, "進行中挑戰", f"{len(active_challenges)} 個"),
         (k2, "今日待辦", f"{len(today_todos)} 項"),
         (k3, "已逾期事項", f"{len(overdue_todos)} 項"),
-        (k4, f"{ym} 累計支出", f"NT$ {monthly['total']:,.0f}"),
+        (k4, "本月累計支出", f"NT$ {monthly['total']:,.0f}"),
     ]:
         col.markdown(
             f'<div class="kpi-card"><div class="kpi-label">{label}</div><div class="kpi-value">{val}</div></div>',
