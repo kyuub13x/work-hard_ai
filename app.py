@@ -160,8 +160,17 @@ def seed_demo_data():
 
 
 with st.sidebar:
-    st.markdown("### ✨ 明天再說？")
-    st.caption("把「改天要做」，變成「今天先做一點」。")
+    st.markdown(
+        """
+        <div style="padding: 0.2rem 0 0.4rem 0;">
+            <div style="font-size: 1.35rem; font-weight: 700; color: #111827; margin-bottom: 0.35rem;">✨ 明天再說？</div>
+            <div style="font-size: 0.86rem; color: #6B7280; line-height: 1.55;">
+                把「改天要做」<br>變成「今天先做一點」
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     st.divider()
 
     page = st.radio(
